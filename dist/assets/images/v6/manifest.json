@@ -30,6 +30,10 @@
         "width": 640
       },
       {
+        "file": "casale-1024.webp",
+        "width": 1024
+      },
+      {
         "file": "casale-1280.webp",
         "width": 1280
       },
@@ -64,6 +68,10 @@
       {
         "file": "varano-640.webp",
         "width": 640
+      },
+      {
+        "file": "varano-1024.webp",
+        "width": 1024
       },
       {
         "file": "varano-1280.webp",

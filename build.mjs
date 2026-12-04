@@ -3,6 +3,7 @@ import {mkdirSync, rmSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {business, images, projects, services} from "./content.mjs";
+import {companyBody, cookieBody, privacyBody} from "./legal.mjs";
 import {buildProposals} from "./proposte.mjs";
 import {absolute, btn, callToAction, escape, eyebrow, frame, icon, imagePath, interest, layout, origin, pageIntro, paragraph, photo, photoGallery, preview, processSection, projectCards, projectRoute, route, sectionHead, serviceRows, textLink} from "./layout.mjs";
 
@@ -33,16 +34,54 @@ const section = (contents, classes = "section") => `<section class="${classes}">
 const projectIntro = (label, title, lead, cover, caption, inner = "") => `<section class="shell page-hero editorial-grid"><div class="hero-copy">${eyebrow(label)}<h1>${escape(title)}</h1><p class="lede">${escape(lead)}</p>${inner}</div>${frame(cover,caption,true)}</section>`;
 const relatedSection = (selected, label = "Portfolio", title = "Lavori correlati.") => section(sectionHead(label,title,textLink(route("lavori"),"Vedi tutti i lavori")) + projectCards(selected),"section-small rule");
 
-const featured = pick(["villa-piscina-sirolo","casale-pietra-sirolo","locanda-rocco-sirolo"]);
-const homeHero = `<section class="shell home-hero"><div class="hero-copy">${eyebrow("Impresa edile a Sirolo · Riviera del Conero")}<h1>Costruiamo ville.<br>Recuperiamo <em class="display-accent">casali.</em></h1><p class="lede">Un’impresa di famiglia a Sirolo per costruire ville, recuperare casali in pietra e ristrutturare edifici nel Conero e in provincia di Ancona.</p><div class="actions">${btn(interest(),"Richiedi un sopralluogo")}${textLink(route("lavori"),"Guarda i nostri lavori")}</div></div><figure class="hero-media"><div class="hero-image-wrap">${photo(images.villa,{eager:true,sizes:"(min-width: 52rem) 47vw, 100vw"})}<span class="hero-index">Dal nostro portfolio</span></div><figcaption><span>Villa con piscina · Sirolo</span><span>01 / Conero</span></figcaption></figure></section>`;
+const [heroProject, featuredCasale, featuredLocanda] = pick(["villa-piscina-sirolo","casale-pietra-sirolo","locanda-rocco-sirolo"]);
+const featured = [featuredCasale, heroProject, featuredLocanda];
+const homeHero = `<section class="shell home-hero">
+  <div class="hero-copy">
+    ${eyebrow("Impresa edile a Sirolo · Riviera del Conero")}
+    <h1>Costruiamo ville.<br>Recuperiamo <em class="display-accent">casali.</em></h1>
+    <p class="lede">Un’impresa di famiglia per nuove costruzioni, recuperi in pietra e ristrutturazioni nel Conero e in provincia di Ancona.</p>
+    <div class="actions">${btn(interest(),"Richiedi un sopralluogo")}${textLink(route("lavori"),"Vedi i lavori")}</div>
+  </div>
+  <figure class="hero-media">
+    <a class="hero-project" href="${projectRoute(heroProject)}" aria-labelledby="titolo-villa-home">
+      <span class="hero-shot">${photo(heroProject.pictures[0],{eager:true,sizes:"(min-width: 90rem) 690px, (min-width: 52rem) 49vw, 92vw"})}</span>
+      <span class="hero-project-caption">
+        <span><strong id="titolo-villa-home">${escape(heroProject.name)}</strong><small>${escape(heroProject.city)} · ${escape(heroProject.credit)}</small></span>
+        <span class="hero-project-arrow">${icon("diagonal")}</span>
+      </span>
+    </a>
+  </figure>
+</section>`;
 const facts = `<section class="facts" aria-label="Sirio in breve"><div class="shell"><div class="fact"><strong>Dagli anni ’60</strong><span>Una storia di famiglia</span></div><div class="fact"><strong>Sirolo</strong><span>Riviera del Conero</span></div><div class="fact"><strong>Ville e casali</strong><span>Costruzione e recupero</span></div><div class="fact"><strong>Pietra e legno</strong><span>Materiali del progetto</span></div></div></section>`;
-const homeServices = section(`<div class="editorial-grid reveal">${frame(images.varano,"Agriturismo nel Conero · Varano, Ancona")}<div class="editorial-copy">${eyebrow("Servizi edili")}<h2>Costruire e recuperare.</h2><p class="lede">Un intervento può partire da un terreno, da un casale da rimettere in uso o da una casa che deve cambiare con chi la abita.</p>${serviceRows()}<div class="actions">${textLink(route("servizi"),"Tutti i servizi edili")}</div></div></div>`,"section tint");
-const homeHistory = section(`<div class="editorial-grid reveal"><div class="editorial-copy">${eyebrow("L’impresa")}<h2>Una storia che parte da <em class="display-accent">Sirolo.</em></h2><p class="lede">Franco e Roberto Canuti hanno avviato l’attività nei primi anni Sessanta. Oggi Annalisa, Pierfranco e Riccardo portano avanti l’impresa di famiglia.</p><div class="actions">${textLink(route("chi-siamo"),"Conosci Sirio Costruzioni")}</div></div>${frame(images.archivio,"Fotografia d’archivio · Riviera del Conero")}</div>`,"section-small rule");
+const [fornace] = pick(["restauro-vecchia-fornace"]);
+const fornaceViews = [
+  [fornace.pictures[0], "La ciminiera con i ponteggi"],
+  [fornace.pictures[1], "Il prospetto della fornace"]
+];
+const homeFeature = `<article class="home-feature">
+  <div class="home-feature-copy">
+    ${eyebrow("Dal cantiere")}
+    <h3>${escape(fornace.name)}.</h3>
+    <p>${escape(fornace.lead)}</p>
+    <p class="home-feature-credit">${escape(fornace.credit)}</p>
+    <a class="text-link home-feature-link" href="${projectRoute(fornace)}">Vedi il restauro ${icon("diagonal")}</a>
+  </div>
+  <div class="home-feature-views">
+    ${fornaceViews.map(([picture, caption]) => `<figure>
+      <div class="home-feature-photo">${photo(picture,{sizes:"(min-width: 52rem) 24vw, 44vw"})}</div>
+      <figcaption>${escape(caption)}</figcaption>
+    </figure>`).join("")}
+  </div>
+</article>`;
+const homePortfolio = section(sectionHead("Progetti selezionati","I lavori, da vicino.",textLink(route("lavori"),"Esplora il portfolio")) + homeFeature + projectCards(featured), "section home-portfolio");
+const homeServices = section(`<div class="editorial-grid"><div class="editorial-copy">${eyebrow("Servizi edili")}<h2>Costruire e recuperare.</h2><p class="lede">Un intervento può partire da un terreno, da un casale da rimettere in uso o da una casa che deve cambiare con chi la abita.</p>${serviceRows()}<div class="actions">${textLink(route("servizi"),"Tutti i servizi edili")}</div></div>${frame(images.varano,"Agriturismo nel Conero · Varano, Ancona")}</div>`, "section tint home-services");
+const homeHistory = section(`<div class="editorial-grid"><div class="editorial-copy">${eyebrow("L’impresa")}<h2>Una storia che parte da <em class="display-accent">Sirolo.</em></h2><p class="lede">Franco e Roberto Canuti hanno avviato l’attività nei primi anni Sessanta. Oggi Annalisa, Pierfranco e Riccardo portano avanti l’impresa di famiglia.</p><div class="actions">${textLink(route("chi-siamo"),"Conosci Sirio Costruzioni")}</div></div>${frame(images.archivio,"Fotografia d’archivio · Riviera del Conero")}</div>`, "section-small rule home-history");
 
 page("", {
   title:"Impresa edile a Sirolo | Sirio Costruzioni",
   description:"Sirio Costruzioni, impresa edile a Sirolo. Costruzione di ville, recupero di casali in pietra e ristrutturazioni nella Riviera del Conero e in provincia di Ancona.",
-  body: homeHero + facts + section(sectionHead("Progetti selezionati","I lavori, da vicino.",textLink(route("lavori"),"Esplora il portfolio")) + projectCards(featured)) + homeServices + homeHistory + processSection() + callToAction()
+  body: homeHero + facts + homePortfolio + homeServices + homeHistory + processSection() + callToAction()
 });
 
 page("chi-siamo", {
@@ -75,7 +114,7 @@ for (const service of services) {
   page(service.id, {
     title:service.seoTitle, active:"servizi", crumbs:[servicesCrumb,crumb(service.id,service.title)], image:service.image,
     description:service.seoDescription,
-    schema:{"@type":"Service",name:service.title,description:service.lead,provider:{"@id":origin + "/#impresa"},areaServed:"Sirolo e provincia di Ancona"},
+    schema:{"@type":"Service",name:service.title,description:service.lead,provider:{"@id":absolute("/#impresa")},areaServed:"Sirolo e provincia di Ancona"},
     body: projectIntro(service.label,service.seoTitle,service.lead,service.image,service.caption,`<div class="actions">${btn(interest(service.interest),"Richiedi un sopralluogo")}</div>`)
       + section(`${sectionHead("Gli interventi","Cosa possiamo realizzare.")}<div class="process-grid">${service.sections.map(([name,description,anchor],i)=>`<article class="step reveal" id="${anchor}"><span>0${i+1} /</span><h3>${escape(name)}</h3>${paragraph(description)}</article>`).join("")}</div>`,"section-small tint")
       + relatedSection(pick(service.related)) + callToAction({topic:service.interest})
@@ -101,7 +140,7 @@ for (const project of projects) {
   const related = projects.filter(item=>item.id!==id && item.service===project.service).slice(0,3);
   page("lavori/" + id, {
     title:name + (city ? " a " + city : ""), active:"lavori", crumbs:[worksCrumb,[projectRoute(project),name]], image:pictures[0], description:lead,
-    schema:{"@type":"CreativeWork",name:projectName,description:lead,about:{"@type":"Thing",name:type},image:pictures.map(item=>absolute(imagePath(item))),publisher:{"@id":origin + "/#impresa"},...(credit ? {creditText:credit} : {}),...(area ? {contentLocation:{"@type":"Place",name:area}} : {})},
+    schema:{"@type":"CreativeWork",name:projectName,description:lead,about:{"@type":"Thing",name:type},image:pictures.map(item=>absolute(imagePath(item))),publisher:{"@id":absolute("/#impresa")},...(credit ? {creditText:credit} : {}),...(area ? {contentLocation:{"@type":"Place",name:area}} : {})},
     gallery:pictures,
     body:projectIntro(type,name,lead,pictures[0],projectName,meta) + projectBody + photoGallery(pictures) + relatedSection(related,"Dal portfolio","Altri lavori.") + callToAction({topic:service.interest})
   });
@@ -118,29 +157,37 @@ page("appartamenti-in-vendita", {
 });
 
 const options = ["Ristrutturazione o restauro","Villa, casale o nuova costruzione","Immobili a Castelfidardo","Altro intervento"];
-const contactForm = `<div class="form-panel" id="richiesta"><h2>Raccontaci il tuo progetto.</h2><p class="muted">Compila i campi per preparare un’email. Potrai rileggerla e inviarla dalla tua app di posta.</p><form class="contact-form" data-contact-form hidden><div class="form-row"><label class="form-field">Nome e cognome <input name="nome" autocomplete="name" required maxlength="80"></label><label class="form-field">Email o telefono <input name="recapito" required maxlength="120"></label></div><div class="form-row"><label class="form-field">Comune dell’intervento <input name="comune" autocomplete="address-level2" required maxlength="80"></label><label class="form-field">Tipo di intervento (facoltativo) <select name="intervento"><option value="">Seleziona una voce</option>${options.map(option=>`<option>${escape(option)}</option>`).join("")}</select></label></div><label class="form-field">Descrivi il progetto <textarea name="messaggio" required maxlength="1000" rows="4"></textarea></label><p class="fine-print">I dati inseriti servono a compilare il messaggio. Leggi l’<a href="${route("privacy")}">informativa privacy</a>.</p><div class="actions"><button class="btn" type="submit">Prepara bozza email ${icon("arrow")}</button></div><p class="form-status" data-form-status aria-live="polite"></p><div data-contact-draft hidden><div class="actions"><a class="btn" data-contact-open>Apri bozza nell’app email</a></div><details><summary>Copia il testo della bozza</summary><label class="form-field">Testo da incollare nella tua app di posta<textarea data-contact-copy readonly rows="7"></textarea></label></details></div></form><noscript><p>Puoi <a href="mailto:${business.email}">scriverci direttamente per email</a>.</p></noscript></div>`;
-const contactMap = section(`<div class="map-panel" data-map><div class="section-head"><div>${eyebrow("La nostra sede")}<h2>Dove siamo a Sirolo.</h2></div>${textLink(business.maps,"Apri le indicazioni","diagonal")}</div><p class="lede">${business.name} · ${business.address}</p><div class="map-canvas"><div class="map-placeholder" data-map-placeholder><strong>Sirio Costruzioni a Sirolo</strong><p>Consulta la posizione della sede su Google Maps.</p></div><iframe id="mappa-sede" data-map-frame data-src="${escape(business.mapEmbed)}" title="Mappa della sede di Sirio Costruzioni a Sirolo, Via Molini I 18" width="600" height="450" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe></div><p class="small muted" id="informazioni-mappa">Mostrando la mappa accetti il caricamento di Google Maps. Google riceverà il tuo indirizzo IP e altri dati tecnici e potrà usare cookie secondo la propria <a href="https://policies.google.com/privacy" rel="noreferrer">informativa privacy</a>. Puoi chiudere la mappa in qualsiasi momento.</p><div class="actions"><button class="btn" type="button" data-map-toggle aria-controls="mappa-sede" aria-expanded="false" aria-describedby="informazioni-mappa" hidden>Mostra mappa Google Maps</button></div><noscript><p>Per consultare la mappa usa il collegamento alle indicazioni.</p></noscript></div>`,"section-small tint");
+const contactForm = `<div class="form-panel" id="richiesta"><h2>Raccontaci il tuo progetto.</h2><p class="muted">Compila i campi per preparare un’email. Potrai rileggerla e inviarla dalla tua app di posta.</p><form class="contact-form" data-contact-form hidden><div class="form-row"><label class="form-field">Nome e cognome <input name="nome" autocomplete="name" required maxlength="80"></label><label class="form-field">Email o telefono <input name="recapito" required maxlength="120"></label></div><div class="form-row"><label class="form-field">Comune dell’intervento <input name="comune" autocomplete="address-level2" required maxlength="80"></label><label class="form-field">Tipo di intervento (facoltativo) <select name="intervento"><option value="">Seleziona una voce</option>${options.map(option=>`<option>${escape(option)}</option>`).join("")}</select></label></div><label class="form-field">Descrivi il progetto <textarea name="messaggio" required maxlength="1000" rows="4"></textarea></label><p class="fine-print">I dati inseriti servono a compilare il messaggio. Leggi l’<a href="${route("privacy")}">informativa privacy</a>.</p><div class="actions"><button class="btn" type="submit">Prepara bozza email ${icon("arrow")}</button></div><p class="form-status" data-form-status aria-live="polite"></p><div data-contact-draft hidden><div class="actions"><a class="btn" data-contact-open>Apri bozza nell’app email</a></div><details><summary>Copia il testo della bozza</summary><label class="form-field">Testo da incollare nella tua app di posta<textarea data-contact-copy readonly rows="7"></textarea></label></details></div></form><noscript><p>Puoi <a href="mailto:${business.email}">scriverci direttamente per email</a>. Leggi l’<a href="${route("privacy")}">informativa privacy</a>.</p></noscript></div>`;
+const contactMap = section(`<div class="map-panel">
+  <div class="section-head"><div>${eyebrow("La nostra sede")}<h2>Dove siamo a Sirolo.</h2></div></div>
+  <p class="lede">${escape(business.address)}</p>
+  <div class="actions"><a class="btn" href="${escape(business.maps)}" rel="noreferrer">Apri indicazioni su Google Maps ${icon("diagonal")}</a></div>
+</div>`,"section-small tint");
 page("contatti", {
   title:"Contatti e sopralluoghi a Sirolo", active:"contatti", crumbs:[crumb("contatti","Contatti")], pageType:"ContactPage",
   description:"Contatta Sirio Costruzioni a Sirolo per un sopralluogo o un preventivo per ristrutturazioni, ville, casali e lavori edili in provincia di Ancona.",
   body:pageIntro("Sirolo · Provincia di Ancona","Contatta Sirio Costruzioni a Sirolo.","Per una ristrutturazione, una nuova costruzione o informazioni sugli immobili, scrivici o chiamaci. Il primo confronto ci aiuta a capire come intervenire.")
-    + section(`<div class="contact-grid"><div><h2>I nostri recapiti.</h2><dl class="contact-list"><div><dt>Sede</dt><dd>${business.address}</dd></div><div><dt>Telefono</dt><dd><a href="tel:${business.telephone}">${business.phoneLabel}</a></dd></div><div><dt>Email</dt><dd><a data-direct-email href="mailto:${business.email}">${business.email}</a></dd></div>${business.people.map(([person,label,tel])=>`<div><dt>${person}</dt><dd><a href="tel:${tel}">${label}</a></dd></div>`).join("")}</dl>${textLink(business.maps,"Indicazioni su Google Maps","diagonal")}</div>${contactForm}</div>`,"section-small rule")
+    + section(`<div class="contact-grid"><div><h2>I nostri recapiti.</h2><dl class="contact-list"><div><dt>Indirizzo</dt><dd>${business.address}</dd></div><div><dt>Telefono</dt><dd><a href="tel:${business.telephone}">${business.phoneLabel}</a></dd></div><div><dt>Email</dt><dd><a data-direct-email href="mailto:${business.email}">${business.email}</a></dd></div>${business.people.map(([person,label,tel])=>`<div><dt>${person}</dt><dd><a href="tel:${tel}">${label}</a></dd></div>`).join("")}</dl></div>${contactForm}</div>`,"section-small rule")
     + contactMap
     + section(`<div class="prose"><h2>Prima di contattarci.</h2><details><summary>Quali informazioni sono utili per il primo confronto?</summary><p>Il comune, il tipo di immobile e una descrizione di cosa vorresti cambiare o costruire. Se hai già fotografie o un progetto, puoi allegarli all’email.</p></details><details><summary>In quali zone lavorate?</summary><p>Operiamo da Sirolo nella Riviera del Conero e in provincia di Ancona. Indicaci il comune per verificare insieme la fattibilità del sopralluogo.</p></details></div>`,"section-small rule")
 });
 
 page("privacy", {
   title:"Informativa privacy", crumbs:[crumb("privacy","Privacy")], noindex:true,
-  description:"Informazioni sui recapiti e sui dati usati per rispondere a richieste inviate a Sirio Costruzioni.",
-  body:pageIntro("Informazioni sul sito","Privacy.","Come funzionano i contatti e quali informazioni entrano in gioco quando visiti il sito o invii una richiesta.")
-    + section(`<div class="prose"><h2>Contatti e richieste.</h2><p>Il referente per le richieste è ${business.name}, ${business.address}, P. IVA ${business.vat}. Puoi scrivere a <a href="mailto:${business.email}">${business.email}</a>.</p><p>Il modulo compone una bozza nella tua app di posta. I campi restano nel browser durante la compilazione. Se invii l’email, l’impresa riceve i dati che scegli di includere e li usa per gestire la richiesta e ricontattarti.</p><h2>Consultazione del sito.</h2><p>Il servizio di hosting può registrare dati tecnici necessari alla consegna e alla sicurezza delle pagine, come indirizzo IP, data e risorsa richiesta. I collegamenti a siti esterni si attivano quando li apri.</p><h2>Google Maps.</h2><p>Nella pagina Contatti è disponibile una mappa incorporata di Google Maps. Il collegamento a Google avviene quando premi «Mostra mappa Google Maps». Google può ricevere l’indirizzo IP, informazioni sul browser e altri dati tecnici e usare cookie. Puoi interrompere il caricamento della mappa con il pulsante «Chiudi la mappa».</p><p>Per i dettagli sul trattamento da parte di Google consulta la <a href="https://policies.google.com/privacy" rel="noreferrer">sua informativa privacy</a>. La tua scelta di visualizzare la mappa vale per la pagina aperta.</p><h2>Domande sui tuoi dati.</h2><p>Per informazioni sull’uso dei tuoi dati o per richiedere accesso, correzione o cancellazione quando applicabili, usa il recapito email indicato sopra.</p><p><a href="${route("cookie")}">Leggi le informazioni sui cookie</a>.</p></div>`,"section-small rule")
+  description:"Informativa sul trattamento dei dati di navigazione e di contatto da parte di Sirio Costruzioni.",
+  body:privacyBody()
 });
 
 page("cookie", {
   title:"Informazioni sui cookie", crumbs:[crumb("cookie","Cookie")], noindex:true,
-  description:"Informazioni su cookie, componenti del sito e servizi esterni di Sirio Costruzioni.",
-  body:pageIntro("Informazioni sul sito","Cookie.","Informazioni sui componenti caricati durante la navigazione.")
-    + section(`<div class="prose"><h2>Componenti del sito.</h2><p>Le pagine, le immagini e gli script di navigazione sono ospitati insieme al sito. Il codice del sito non integra strumenti di analisi. Nella pagina Contatti è presente una mappa di Google Maps che si attiva quando scegli di mostrarla.</p><p>Se il sito è consultato in un’anteprima privata, la piattaforma può usare tecnologie necessarie per l’accesso.</p><h2>Mappa di Google Maps.</h2><p>Il riquadro della mappa resta inattivo fino al clic su «Mostra mappa Google Maps». L’attivazione carica contenuti di Google, che può usare cookie e ricevere dati tecnici. Il pulsante «Chiudi la mappa» rimuove il contenuto incorporato. La scelta non viene memorizzata dal sito per le visite successive.</p><p>Consulta l’<a href="https://policies.google.com/privacy" rel="noreferrer">informativa privacy di Google</a> per conoscere il trattamento effettuato dal gestore della mappa.</p><h2>Collegamenti esterni.</h2><p>I collegamenti a Google Maps e Facebook aprono i rispettivi servizi su richiesta. Da quel momento si applicano le informazioni fornite dai rispettivi gestori.</p><p><a href="${route("privacy")}">Leggi l’informativa privacy</a>.</p></div>`,"section-small rule")
+  description:"Informazioni sui componenti del sito di Sirio Costruzioni e sui collegamenti esterni.",
+  body:cookieBody()
+});
+
+page("dati-societari", {
+  title:"Dati societari", crumbs:[crumb("dati-societari","Dati societari")], noindex:true,
+  description:"Denominazione, partita IVA e recapiti di Sirio Costruzioni S.r.l.",
+  body:companyBody()
 });
 
 for (const legacy of ["gallery","catalogo"]) {
@@ -165,4 +212,4 @@ ${preview ? "  X-Robots-Tag: noindex\n" : ""}/assets/*
 `);
 console.log(pages.length + " pagine e due percorsi precedenti generati per " + origin);
 
-buildProposals(output);
+buildProposals(output, {showHomePicker: preview});

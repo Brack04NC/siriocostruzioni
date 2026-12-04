@@ -8,8 +8,11 @@ const stylesheet = readFileSync(new URL("./dist/assets/site.css", import.meta.ur
 const stylesheetVersion = createHash("sha256").update(stylesheet).digest("hex").slice(0, 12);
 const scriptVersion = createHash("sha256").update(readFileSync(new URL("./dist/assets/site.js", import.meta.url))).digest("hex").slice(0, 12);
 const previewArg = process.argv.find(arg => arg.startsWith("--preview="));
-export const preview = Boolean(previewArg);
-export const origin = preview ? new URL(previewArg.slice(10)).origin : "https://www.siriocostruzionisrl.com";
+const previewUrl = previewArg ? new URL(previewArg.slice(10)) : null;
+export const preview = Boolean(previewUrl);
+export const origin = previewUrl?.origin ?? "https://www.siriocostruzionisrl.com";
+const siteBase = new URL(origin);
+if (previewUrl) siteBase.pathname = previewUrl.pathname.replace(/\/+$/, "") + "/";
 
 export const icons = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -23,7 +26,7 @@ export const icons = {
 const entities = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 export const escape = value => String(value).replace(/[&<>"']/g, char => entities[char]);
 export const route = path => path ? "/" + path.replace(/^\/+|\/+$/g, "") + "/" : "/";
-export const absolute = path => new URL(path, origin).href;
+export const absolute = path => new URL(path.replace(/^\/+/, ""), siteBase).href;
 export const icon = (name, attributes = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${attributes}>${icons[name]}</svg>`;
 export const paragraph = text => `<p>${escape(text)}</p>`;
 export const eyebrow = text => `<p class="eyebrow">${escape(text)}</p>`;
@@ -48,7 +51,7 @@ function header(active, current) {
 }
 
 function footer() {
-  return `<footer class="site-footer"><div class="shell"><div class="foot-grid"><div>${brand()}<p>Impresa edile a Sirolo<br>Riviera del Conero · Provincia di Ancona</p></div><div><h2>Pagine e servizi</h2><ul>${pageItems.map(([url, label]) => `<li><a href="${route(url)}">${label}</a></li>`).join("")}${services.map(service => `<li><a href="${route(service.id)}">${escape(service.title)}</a></li>`).join("")}</ul></div><div><h2>Recapiti</h2><ul><li><a href="tel:${business.telephone}">${business.phoneLabel}</a></li><li><a href="mailto:${business.email}">${business.email}</a></li><li><a href="${business.maps}" rel="noreferrer">${business.address}</a></li><li><a href="${business.facebook}" rel="noreferrer">Facebook</a></li></ul></div></div><div class="foot-legal"><p>${business.name} · P. IVA ${business.vat}</p><p><a href="${route("privacy")}">Privacy</a></p><p><a href="${route("cookie")}">Cookie</a></p></div></div></footer><aside class="mobile-contact" aria-label="Contatti rapidi"><a href="tel:${business.telephone}">${icon("phone")} Chiama</a><a href="${interest()}">Richiedi sopralluogo ${icon("arrow")}</a></aside>`;
+  return `<footer class="site-footer"><div class="shell"><div class="foot-grid"><div>${brand()}<p>Impresa edile a Sirolo<br>Riviera del Conero · Provincia di Ancona</p></div><div><h2>Pagine e servizi</h2><ul>${pageItems.map(([url, label]) => `<li><a href="${route(url)}">${label}</a></li>`).join("")}${services.map(service => `<li><a href="${route(service.id)}">${escape(service.title)}</a></li>`).join("")}</ul></div><div><h2>Recapiti</h2><ul><li><a href="tel:${business.telephone}">${business.phoneLabel}</a></li><li><a href="mailto:${business.email}">${business.email}</a></li><li><a href="${business.maps}" rel="noreferrer">${business.address}</a></li><li><a href="${business.facebook}" rel="noreferrer">Facebook</a></li></ul></div></div><div class="foot-legal"><p>${business.name} · P. IVA ${business.vat}</p><p><a href="${route("privacy")}">Privacy</a></p><p><a href="${route("cookie")}">Cookie</a></p><p><a href="${route("dati-societari")}">Dati societari</a></p></div></div></footer><aside class="mobile-contact" aria-label="Contatti rapidi"><a href="tel:${business.telephone}">${icon("phone")} Chiama</a><a href="${interest()}">Richiedi sopralluogo ${icon("arrow")}</a></aside>`;
 }
 
 function breadcrumb(items) {
@@ -113,15 +116,15 @@ export function photoGallery(pictures, title = "Galleria fotografica") {
 const company = {
   "@context":"https://schema.org",
   "@type":"HomeAndConstructionBusiness",
-  "@id": origin + "/#impresa",
+  "@id": absolute("/#impresa"),
   name: business.name,
-  url: origin + "/",
+  url: absolute("/"),
   logo: absolute("/assets/images/logo-originale.webp"),
   image: absolute(imagePath(images.villa)),
   telephone: business.telephone,
   email: business.email,
   vatID: "IT" + business.vat,
-  address: {"@type":"PostalAddress", streetAddress:"Via Molini I 18", addressLocality:"Sirolo", addressRegion:"AN", postalCode:"60020", addressCountry:"IT"},
+  address: {"@type":"PostalAddress", ...business.postalAddress},
   areaServed: {"@type":"AdministrativeArea", name:"Provincia di Ancona"},
   hasMap: business.maps,
   sameAs: [business.facebook]
@@ -130,8 +133,8 @@ const company = {
 const website = {
   "@context":"https://schema.org",
   "@type":"WebSite",
-  "@id":origin + "/#sito",
-  url:origin + "/",
+  "@id":absolute("/#sito"),
+  url:absolute("/"),
   name:"Sirio Costruzioni",
   inLanguage:"it-IT",
   publisher:{"@id":company["@id"]}
@@ -155,6 +158,8 @@ export function layout({path, title, description, body, active, crumbs = [], ima
     const entityId = url + "#contenuto-principale";
     webpage.mainEntity = {"@id":entityId};
     data.push({"@context":"https://schema.org", "@id":entityId, url, ...schema});
+  } else if (path === "/" || pageType === "ContactPage") {
+    webpage.mainEntity = {"@id":company["@id"]};
   }
   return `<!doctype html>
 <html lang="it">

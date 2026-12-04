@@ -1,7 +1,7 @@
 (() => {
   // Le pagine originali hanno già una copia per l'apertura diretta da disco.
   if (window.location.protocol === 'file:') {
-    const originalRoutes = new Set(['chi-siamo', 'servizi', 'lavori', 'ville-e-casali', 'ristrutturazione-e-restauri', 'appartamenti-in-vendita', 'contatti', 'privacy', 'cookie']);
+    const originalRoutes = new Set(['chi-siamo', 'servizi', 'lavori', 'ville-e-casali', 'ristrutturazione-e-restauri', 'appartamenti-in-vendita', 'contatti', 'privacy', 'cookie', 'dati-societari']);
     document.querySelectorAll('a[href]').forEach(anchor => {
       const href = anchor.getAttribute('href');
       if (href === '../index.html') anchor.href = '../../anteprima/index.html';
@@ -44,17 +44,20 @@
 
   document.querySelectorAll('[role="tablist"]').forEach(tablist => {
     const tabs = [...tablist.querySelectorAll('[role="tab"]')];
-    const activate = (tab, focus = false) => {
+    const activate = (tab, {focus = false, pointer = false} = {}) => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
       tabs.forEach(item => {
         const selected = item === tab;
         item.setAttribute('aria-selected', String(selected));
         item.tabIndex = selected ? 0 : -1;
-        document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+        const panel = document.getElementById(item.getAttribute('aria-controls'));
+        panel.hidden = !selected;
+        panel.toggleAttribute('data-pointer-transition', selected && pointer);
       });
       if (focus) tab.focus();
     };
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('click', event => activate(tab, {pointer: event.detail > 0}));
       tab.addEventListener('keydown', event => {
         let next;
         if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -63,13 +66,20 @@
         if (event.key === 'End') next = tabs.length - 1;
         if (next !== undefined) {
           event.preventDefault();
-          activate(tabs[next], true);
+          activate(tabs[next], {focus: true});
         }
       });
     });
   });
 
   document.querySelectorAll('[data-proposal-form]').forEach(form => {
+    const draft = form.querySelector('[data-email-draft]');
+    const status = form.querySelector('[data-form-status]');
+    form.addEventListener('input', () => {
+      draft.hidden = true;
+      draft.removeAttribute('href');
+      status.textContent = '';
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -87,11 +97,11 @@
       ].join('\n');
       // Il sito è statico: nessuna conferma fittizia di invio o raccolta remota.
       const destination = form.getAttribute('action') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      const draft = form.querySelector('[data-email-draft]');
       draft.href = destination;
       draft.hidden = false;
-      form.querySelector('[data-form-status]').textContent = 'La bozza è pronta. Aprila dal collegamento qui sotto, rileggila e inviala dalla tua app di posta. Nessun messaggio è stato ancora inviato.';
+      status.textContent = 'La bozza è pronta. Puoi rileggerla e inviarla dalla tua app di posta.';
       draft.focus();
     });
+    form.hidden = false;
   });
 })();

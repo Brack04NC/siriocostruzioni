@@ -4,8 +4,9 @@
   if (!bars.length) return;
 
   function keepFocusVisible(target) {
+    const overlays = bars.filter(bar => getComputedStyle(bar).position === 'fixed');
     // Dialogs are in the top layer and scroll independently of the page.
-    if (target.closest('dialog[open], .skip, .p-skip') || bars.some(bar => bar.contains(target))) return;
+    if (target.closest('dialog[open], .skip, .p-skip') || overlays.some(bar => bar.contains(target))) return;
 
     const rect = target.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -19,7 +20,7 @@
     if (header && !header.contains(target)) {
       top = Math.max(top, header.getBoundingClientRect().bottom + margin);
     }
-    for (const bar of bars) {
+    for (const bar of overlays) {
       const cover = bar.getBoundingClientRect();
       if (cover.height && cover.top < viewportBottom && cover.bottom > viewportTop &&
           rect.left < cover.right + margin && rect.right > cover.left - margin) {

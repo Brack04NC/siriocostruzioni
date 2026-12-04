@@ -1,13 +1,21 @@
 
+const postalAddress = {
+  streetAddress: "Via Molini I 18",
+  addressLocality: "Sirolo",
+  addressRegion: "AN",
+  postalCode: "60020",
+  addressCountry: "IT"
+};
+
 export const business = {
   name: "Sirio Costruzioni S.r.l.",
   telephone: "+390719330685",
   phoneLabel: "071 933 0685",
   email: "siriocostruzionisirolo@gmail.com",
-  address: "Via Molini I 18, 60020 Sirolo (AN)",
+  address: `${postalAddress.streetAddress}, ${postalAddress.postalCode} ${postalAddress.addressLocality} (${postalAddress.addressRegion})`,
+  postalAddress,
   vat: "00715570420",
   maps: "https://maps.app.goo.gl/L7Wq1Mqxpb8fcV6XA",
-  mapEmbed: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d180.59948108660032!2d13.6087326!3d43.515704!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x13327ec9ac5d02af%3A0x1442d7fc537a3fd0!2sSirio%20Costruzioni%20S.R.L.!5e1!3m2!1sit!2sit!4v1794318860202!5m2!1sit!2sit",
   facebook: "https://www.facebook.com/siriocostruzionisrl/",
   people: [
     ["Annalisa Canuti", "335 737 4143", "+393357374143"],

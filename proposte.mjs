@@ -48,11 +48,16 @@ function header(id) {
 }
 
 function switcher(id) {
-  return `<aside class="proposal-switcher" aria-label="Confronta le proposte di home"><a class="proposal-all" href="../proposte/index.html" aria-label="Tutte le proposte">Proposte</a><nav aria-label="Seleziona proposta">${proposals.map(p => `<a href="../${p.id}/index.html" title="${esc(p.name)}" aria-label="Proposta ${p.id}: ${esc(p.name)}"${id === p.id ? ' aria-current="page"' : ''}>0${p.id}</a>`).join('')}</nav></aside>`;
+  return `<aside class="proposal-switcher" aria-label="Confronta le proposte di home"><a class="proposal-all" id="selettore-proposte" href="../proposte/index.html" aria-label="Tutte le proposte">Proposte</a><nav aria-label="Seleziona proposta">${proposals.map(p => `<a href="../${p.id}/index.html" title="${esc(p.name)}" aria-label="Proposta 0${p.id}: ${esc(p.name)}"${id === p.id ? ' aria-current="page"' : ''}>0${p.id}</a>`).join('')}</nav></aside>`;
+}
+
+function withPreviewJump(html) {
+  return html.replace(/(<a class="((?:p-)?skip)" href="#contenuto">Vai al contenuto<\/a>)/, (_, skip, styles) =>
+    `${skip}<a class="${styles} proposal-jump" href="#selettore-proposte">Vai al selettore delle anteprime</a>`);
 }
 
 function footer(dark = false) {
-  return `<footer class="p-footer${dark ? ' p-footer-dark' : ''}"><div class="p-container"><div class="p-footer-grid"><div class="p-footer-brand">${logo()}<p>Costruire, recuperare, abitare.<br>Un’impresa di famiglia nella Riviera del Conero.</p><a href="${business.facebook}" rel="noreferrer">Facebook ${icon('diagonal')}</a></div><div><h2>Esplora</h2><a href="${link('chi-siamo')}">La nostra storia</a><a href="${link('ristrutturazione-e-restauri')}">Ristrutturazioni e restauri</a><a href="${link('ville-e-casali')}">Ville e casali</a><a href="${link('appartamenti-in-vendita')}">Immobili</a><a href="${link('lavori')}">Tutti i progetti</a></div><div><h2>Ci trovi a Sirolo</h2><p>${business.address}</p><a href="tel:${business.telephone}">${business.phoneLabel}</a><a class="p-email" href="mailto:${business.email}">${business.email}</a><a href="${business.maps}" rel="noreferrer">Indicazioni stradali ${icon('diagonal')}</a></div></div><div class="p-legal"><p>© ${new Date().getUTCFullYear()} ${business.name} · P. IVA ${business.vat}</p><div><a href="${link('privacy')}">Privacy</a><a href="${link('cookie')}">Cookie</a><a href="../proposte/index.html">Tutte le proposte</a></div></div></div></footer>`;
+  return `<footer class="p-footer${dark ? ' p-footer-dark' : ''}"><div class="p-container"><div class="p-footer-grid"><div class="p-footer-brand">${logo()}<p>Costruire, recuperare, abitare.<br>Un’impresa di famiglia nella Riviera del Conero.</p><a href="${business.facebook}" rel="noreferrer">Facebook ${icon('diagonal')}</a></div><div><h2>Esplora</h2><a href="${link('chi-siamo')}">La nostra storia</a><a href="${link('ristrutturazione-e-restauri')}">Ristrutturazioni e restauri</a><a href="${link('ville-e-casali')}">Ville e casali</a><a href="${link('appartamenti-in-vendita')}">Immobili</a><a href="${link('lavori')}">Tutti i progetti</a></div><div><h2>Ci trovi a Sirolo</h2><p>${business.address}</p><a href="tel:${business.telephone}">${business.phoneLabel}</a><a class="p-email" href="mailto:${business.email}">${business.email}</a><a href="${business.maps}" rel="noreferrer">Indicazioni stradali ${icon('diagonal')}</a></div></div><div class="p-legal"><p>© ${new Date().getUTCFullYear()} ${business.name} · P. IVA ${business.vat}</p><div><a href="${link('privacy')}">Privacy</a><a href="${link('cookie')}">Cookie</a><a href="${link('dati-societari')}">Dati societari</a><a href="../proposte/index.html">Tutte le proposte</a></div></div></div></footer>`;
 }
 
 const steps = [
@@ -98,7 +103,7 @@ function people() {
 }
 
 function form() {
-  return `<div class="p-form-panel" id="richiesta">${eyebrow('Il tuo progetto parte da qui')}<h3>Raccontaci la tua idea.</h3><p>Compila i campi per preparare una richiesta. Potrai rileggerla e inviarla dalla tua app di posta.</p><form data-proposal-form action="mailto:${business.email}" method="get"><label for="nome">Nome e cognome <span aria-hidden="true">*</span></label><input id="nome" name="nome" autocomplete="name" placeholder="Es. Mario Rossi" required maxlength="80"><div class="p-form-row"><div><label for="recapito">Email o telefono <span aria-hidden="true">*</span></label><input id="recapito" name="recapito" autocomplete="email" placeholder="Come possiamo ricontattarti?" required maxlength="120"></div><div><label for="comune">Comune dell’intervento</label><input id="comune" name="comune" autocomplete="address-level2" placeholder="Es. Sirolo" maxlength="80"></div></div><label for="intervento">Di cosa hai bisogno?</label><select id="intervento" name="intervento"><option>Ristrutturazione o restauro</option><option>Villa, casale o nuova costruzione</option><option>Immobili a Castelfidardo</option><option>Manutenzione o consolidamento</option><option>Altro intervento</option></select><label for="messaggio">Qualche dettaglio in più <span class="p-optional">(facoltativo)</span></label><textarea id="messaggio" name="messaggio" rows="3" maxlength="1000" placeholder="L’immobile, i tuoi desideri, il lavoro che hai in mente…"></textarea><p class="p-form-privacy">I campi con * sono obbligatori. Leggi l’<a href="${link('privacy')}">informativa privacy</a>.</p><button class="p-button" type="submit">Prepara la richiesta email ${icon('mail')}</button><p class="p-form-status" data-form-status role="status"></p><a class="p-form-email" data-email-draft hidden>Apri la bozza nella tua app di posta ${icon('diagonal')}</a><noscript><p>Scrivi direttamente a <a href="mailto:${business.email}">${business.email}</a>.</p></noscript></form></div>`;
+  return `<div class="p-form-panel" id="richiesta">${eyebrow('Il tuo progetto parte da qui')}<h3>Raccontaci la tua idea.</h3><p>Compila i campi per preparare una richiesta. Potrai rileggerla e inviarla dalla tua app di posta.</p><form data-proposal-form hidden action="mailto:${business.email}" method="get"><label for="nome">Nome e cognome <span aria-hidden="true">*</span></label><input id="nome" name="nome" autocomplete="name" placeholder="Es. Mario Rossi" required maxlength="80"><div class="p-form-row"><div><label for="recapito">Email o telefono <span aria-hidden="true">*</span></label><input id="recapito" name="recapito" autocomplete="email" placeholder="Come possiamo ricontattarti?" required maxlength="120"></div><div><label for="comune">Comune dell’intervento</label><input id="comune" name="comune" autocomplete="address-level2" placeholder="Es. Sirolo" maxlength="80"></div></div><label for="intervento">Di cosa hai bisogno?</label><select id="intervento" name="intervento"><option>Ristrutturazione o restauro</option><option>Villa, casale o nuova costruzione</option><option>Immobili a Castelfidardo</option><option>Manutenzione o consolidamento</option><option>Altro intervento</option></select><label for="messaggio">Qualche dettaglio in più <span class="p-optional">(facoltativo)</span></label><textarea id="messaggio" name="messaggio" rows="3" maxlength="1000" placeholder="L’immobile, i tuoi desideri, il lavoro che hai in mente…"></textarea><p class="p-form-privacy">I campi con * sono obbligatori. Leggi l’<a href="${link('privacy')}">informativa privacy</a>.</p><button class="p-button" type="submit">Prepara la richiesta email ${icon('mail')}</button><p class="p-form-status" data-form-status role="status"></p><a class="p-form-email" data-email-draft hidden>Apri la bozza nella tua app di posta ${icon('diagonal')}</a></form><noscript><p>Puoi <a href="mailto:${business.email}">scriverci direttamente per email</a>. Leggi l’<a href="${link('privacy')}">informativa privacy</a>.</p></noscript></div>`;
 }
 
 function contacts({title = 'Le persone, prima<br>del progetto.', dark = false} = {}) {
@@ -110,15 +115,15 @@ function story({extended = false} = {}) {
 }
 
 function conero() {
-  return `<section class="p-conero-hero p-dark"><div class="p-container p-conero-hero-grid"><div class="p-hero-copy">${eyebrow('Sirolo · Riviera del Conero')}<h1>Sirio<br>Costruzioni<span class="p-gold-dot">.</span></h1><p class="p-lead">La solidità dell’esperienza.<br>La cura di un’impresa di famiglia.</p><p>Ville, casali e ristrutturazioni. Diamo forma ai tuoi progetti, nel paesaggio che ci appartiene.</p><div class="p-actions">${button('#richiesta', 'Richiedi un sopralluogo')}${button('tel:'+business.telephone, business.phoneLabel, 'p-button-outline', 'phone')}</div><div class="p-hero-detail"><span></span> Oltre cinquant’anni di esperienza nel Conero</div></div><figure class="p-conero-hero-image">${photo('villa', {eager:true})}<figcaption>${icon('pin')} Villa con piscina · Sirolo <span>Dal nostro portfolio</span></figcaption><span class="p-image-corner" aria-hidden="true">S<br>C</span></figure></div><div class="p-container p-facts"><div><strong>50+</strong><span>Anni di esperienza</span></div><div><strong>Canuti</strong><span>Una storia di famiglia</span></div><div><strong>Conero</strong><span>Il nostro territorio</span></div></div></section><section class="p-section p-services-section" id="servizi"><div class="p-container">${heading('I nostri ambiti', 'Soluzioni solide.<br>Progetti unici.', 'Ristrutturare, costruire, recuperare: un approccio attento alla materia e al luogo.')} ${serviceCards()}</div></section>${story()}${portfolio()}${method()}${expertise()}${contacts({dark:true,title:'Parliamo della<br>tua prossima casa.'})}`;
+  return `<section class="p-conero-hero p-dark"><div class="p-container p-conero-hero-grid"><div class="p-hero-copy">${eyebrow('Sirolo · Riviera del Conero')}<h1>Sirio<br>Costruzioni<span class="p-gold-dot">.</span></h1><p class="p-lead">La solidità dell’esperienza.<br>La cura di un’impresa di famiglia.</p><p>Ville, casali e ristrutturazioni. Diamo forma ai tuoi progetti, nel paesaggio che ci appartiene.</p><div class="p-actions">${button('#richiesta', 'Richiedi un sopralluogo')}${button('tel:'+business.telephone, business.phoneLabel, 'p-button-outline', 'phone')}</div><div class="p-hero-detail"><span></span> Oltre cinquant’anni di esperienza nel Conero</div></div><figure class="p-conero-hero-image">${photo('villa', {eager:true})}<figcaption>${icon('pin')} Villa con piscina · Sirolo <a class="p-conero-photo-link" href="${link('lavori/villa-piscina-sirolo')}" aria-label="Scopri il progetto: villa con piscina a Sirolo">Il progetto ${icon('diagonal')}</a></figcaption><span class="p-image-corner" aria-hidden="true">S<br>C</span></figure></div><div class="p-container p-facts"><div><strong>50+</strong><span>Anni di esperienza</span></div><div><strong>Canuti</strong><span>Una storia di famiglia</span></div><div><strong>Conero</strong><span>Il nostro territorio</span></div></div></section><section class="p-section p-services-section" id="servizi"><div class="p-container">${heading('I nostri ambiti', 'Soluzioni solide.<br>Progetti unici.', 'Ristrutturare, costruire, recuperare: un approccio attento alla materia e al luogo.')} ${serviceCards()}</div></section>${story()}${portfolio()}${method()}${expertise()}${contacts({dark:true,title:'Parliamo della<br>tua prossima casa.'})}`;
 }
 
 function tradition() {
-  return `<section class="p-tradition-hero"><div class="p-container p-tradition-hero-grid"><div class="p-hero-copy">${eyebrow('Un mestiere che attraversa il tempo')}<h1>Maestri edili<br>nel <span>Conero.</span></h1><p class="p-lead">La forza delle nostre radici.<br>La cura per quello che verrà.</p><p>Dagli anni Sessanta costruiamo e recuperiamo edifici a Sirolo e in provincia di Ancona. Con le mani, con la testa, con la passione di una famiglia.</p><div class="p-actions">${button('#richiesta', 'Iniziamo dal tuo progetto')}${textLink('#impresa','La nostra storia')}</div></div><div class="p-history-pair"><figure class="p-history-then">${photo('archivio',{eager:true})}<figcaption>Le nostre radici · Il Conero</figcaption></figure><figure class="p-history-now">${photo('casale',{eager:true})}<figcaption>I nostri lavori · Sirolo</figcaption></figure><span class="p-history-seal">SIRIO<br><strong>Una storia<br>di famiglia</strong><span>SIROLO · CONERO</span></span></div></div></section><section class="p-tradition-facts"><div class="p-container"><div>${icon('tools')}<strong>50+</strong><span>Anni di mestiere</span></div><div>${icon('house')}<strong>Canuti</strong><span>Impresa di famiglia</span></div><div>${icon('stone')}<strong>Pietra</strong><span>L’identità del Conero</span></div><div>${icon('pin')}<strong>Sirolo</strong><span>Il nostro punto di partenza</span></div></div></section>${story({extended:true})}${portfolio({count:4,title:'Il nostro lavoro,<br>la nostra firma.'})}<section class="p-section p-tradition-services" id="servizi"><div class="p-container">${heading('Cosa possiamo fare insieme', 'Diamo nuova vita<br>ai tuoi spazi.')}<div class="p-tradition-service-list">${serviceData.map((s,i) => `<a href="${link(s.route)}"><span>0${i+1}</span><h3>${s.title}</h3><p>${s.text}</p>${icon('diagonal')}</a>`).join('')}</div></div></section>${method()}${expertise()}${contacts()}`;
+  return `<section class="p-tradition-hero"><div class="p-container p-tradition-hero-grid"><div class="p-hero-copy">${eyebrow('Un mestiere che attraversa il tempo')}<h1>Maestri edili<br>nel <span>Conero.</span></h1><p class="p-lead">La forza delle nostre radici.<br>La cura per quello che verrà.</p><p>Dagli anni Sessanta costruiamo e recuperiamo edifici a Sirolo e in provincia di Ancona. Con le mani, con la testa, con la passione di una famiglia.</p><div class="p-actions">${button('#richiesta', 'Iniziamo dal tuo progetto')}${textLink('#impresa','La nostra storia')}</div></div><div class="p-history-pair"><figure class="p-history-then">${photo('archivio',{eager:true})}<figcaption><a class="p-history-link" href="#impresa">Le nostre radici ${icon('arrow')}</a></figcaption></figure><figure class="p-history-now">${photo('casale',{eager:true})}<figcaption><a class="p-history-link" href="${link('lavori/casale-pietra-sirolo')}">Il casale di Sirolo ${icon('diagonal')}</a></figcaption></figure><span class="p-history-seal">SIRIO<br><strong>Una storia<br>di famiglia</strong><span>SIROLO · CONERO</span></span></div></div></section><section class="p-tradition-facts"><div class="p-container"><div>${icon('tools')}<strong>50+</strong><span>Anni di mestiere</span></div><div>${icon('house')}<strong>Canuti</strong><span>Impresa di famiglia</span></div><div>${icon('stone')}<strong>Pietra</strong><span>L’identità del Conero</span></div><div>${icon('pin')}<strong>Sirolo</strong><span>Il nostro punto di partenza</span></div></div></section>${story({extended:true})}${portfolio({count:4,title:'Il nostro lavoro,<br>la nostra firma.'})}<section class="p-section p-tradition-services" id="servizi"><div class="p-container">${heading('Cosa possiamo fare insieme', 'Diamo nuova vita<br>ai tuoi spazi.')}<div class="p-tradition-service-list">${serviceData.map((s,i) => `<a href="${link(s.route)}"><span>0${i+1}</span><h3>${s.title}</h3><p>${s.text}</p>${icon('diagonal')}</a>`).join('')}</div></div></section>${method()}${expertise()}${contacts()}`;
 }
 
 function elegance() {
-  return `<section class="p-elegance-hero"><div class="p-elegance-image">${photo('villa',{eager:true,sizes:'100vw'})}</div><div class="p-container p-elegance-hero-content">${eyebrow('Sirio Costruzioni · Sirolo')}<h1>La materia.<br>Lo spazio.<br><span>La tua casa.</span></h1><p>Architetture da abitare, nel cuore del Conero.</p><div class="p-actions">${button('#lavori','Esplora le nostre opere','p-button-light')}${textLink('#richiesta','Parliamo del tuo progetto')}</div></div><div class="p-elegance-photo-caption"><span>Villa con piscina · Sirolo</span><span>Progetto di Alessandro Riboldi</span></div><a class="p-scroll" href="#servizi" aria-label="Scopri le nostre opere">Scorri <span>↓</span></a></section><section class="p-elegance-intro"><div class="p-container">${eyebrow('Maestria edile, sensibilità contemporanea')}<p>Ogni luogo ha una storia.<br>Ogni casa, una <em>nuova possibilità.</em></p><span>Da oltre cinquant’anni costruiamo e recuperiamo edifici nella Riviera del Conero, seguendo il dialogo tra materia, paesaggio e persone.</span></div></section><section class="p-section p-elegance-works" id="servizi"><div class="p-container">${heading('Le nostre specializzazioni','Opere e dimore<br>di carattere.')}<div class="p-elegance-service-grid">${[serviceData[1],serviceData[0],serviceData[2]].map((s,i) => `<article><a class="p-elegance-service-photo" href="${link(s.route)}">${photo(s.key,{sizes:'(min-width: 900px) 40vw, 100vw'})}<span>0${i+1}</span></a><div class="p-elegance-service-copy">${eyebrow(s.label)}<h3>${s.title}</h3><p>${s.text}</p>${textLink(link(s.route),'Scopri di più')}</div></article>`).join('')}</div></div></section>${portfolio({count:2,title:'Abitare il paesaggio.'})}${method()}${story()}${contacts({title:'Ogni progetto<br>inizia da un dialogo.'})}`;
+  return `<section class="p-elegance-hero"><div class="p-elegance-image">${photo('villa',{eager:true,sizes:'100vw'})}</div><div class="p-container p-elegance-hero-content">${eyebrow('Sirio Costruzioni · Sirolo')}<h1>La materia.<br>Lo spazio.<br><span>La tua casa.</span></h1><p>Architetture da abitare, nel cuore del Conero.</p><div class="p-actions">${button('#lavori','Esplora le nostre opere','p-button-light')}${textLink('#richiesta','Parliamo del tuo progetto')}</div></div><div class="p-elegance-photo-caption"><span>Villa con piscina · Sirolo</span><span>Progetto di Alessandro Riboldi</span></div><a class="p-scroll" href="#servizi">I servizi <span aria-hidden="true">${icon('arrow')}</span></a></section><section class="p-elegance-intro"><div class="p-container">${eyebrow('Maestria edile, sensibilità contemporanea')}<p>Ogni luogo ha una storia.<br>Ogni casa, una <em>nuova possibilità.</em></p><span>Da oltre cinquant’anni costruiamo e recuperiamo edifici nella Riviera del Conero, seguendo il dialogo tra materia, paesaggio e persone.</span></div></section><section class="p-section p-elegance-works" id="servizi"><div class="p-container">${heading('Le nostre specializzazioni','Opere e dimore<br>di carattere.')}<div class="p-elegance-service-grid">${[serviceData[1],serviceData[0],serviceData[2]].map((s,i) => `<article><a class="p-elegance-service-photo" href="${link(s.route)}" aria-label="${esc(s.title)}">${photo(s.key,{sizes:'(min-width: 900px) 40vw, 100vw'})}<span aria-hidden="true">0${i+1}</span></a><div class="p-elegance-service-copy">${eyebrow(s.label)}<h3>${s.title}</h3><p>${s.text}</p><a class="p-text-link" href="${link(s.route)}" aria-label="Scopri di più: ${esc(s.title)}">Scopri di più${icon('diagonal')}</a></div></article>`).join('')}</div></div></section>${portfolio({count:2,title:'Abitare il paesaggio.'})}${method()}${story()}${contacts({title:'Ogni progetto<br>inizia da un dialogo.'})}`;
 }
 
 function serviceTabs() {
@@ -135,14 +140,40 @@ function page(proposal, body) {
 }
 
 function gallery() {
-  const previewSizes = '(max-width: 370px) calc(100vw - 58px), (max-width: 650px) calc(100vw - 66px), (max-width: 900px) calc(50vw - 62.5px), (max-width: 1460px) calc(45vw - 52px), 605px';
-  const previewImage = ({id, name}) => {
+  const previewSizes = '(max-width: 650px) calc(100vw - 48px), (min-width: 85rem) 600px, calc(46vw - 24px)';
+  const previewImage = ({id}) => {
     const base = `../assets/proposte/anteprima-${id}`;
     const variants = [400, 640, 960].map(width => `${base}-${width}.webp ${width}w`);
     const loading = id === 1 ? ' fetchpriority="high"' : id > 2 ? ' loading="lazy"' : '';
-    return `<img src="${base}.webp" srcset="${[...variants, `${base}.webp 1440w`].join(', ')}" sizes="${previewSizes}" alt="Anteprima della home ${esc(name)}" width="1440" height="1020"${loading}>`;
+    return `<img src="${base}.webp" srcset="${[...variants, `${base}.webp 1440w`].join(', ')}" sizes="${previewSizes}" alt="" width="1440" height="1020"${loading}>`;
   };
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="theme-color" content="#f6f3ee"><title>Sei direzioni, una sola Sirio | Proposte home</title><meta name="description" content="Confronta sei proposte per la home di Sirio Costruzioni: l’originale, quattro direzioni Stitch e una nuova direzione ispirata alle imprese edili internazionali."><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/proposte.css"><script src="../assets/proposte.js" defer></script></head><body class="proposal p-gallery"><header class="p-gallery-header"><a class="p-brand" href="../index.html" aria-label="Il sito originale">${logo()}</a><span>Studio delle home · Novembre 2026</span><a href="../index.html">Il sito completo ${icon('diagonal')}</a></header><main id="contenuto"><section class="p-gallery-intro p-container">${eyebrow('Sirio Costruzioni · Esplorazioni di stile')}<h1>Sei direzioni.<br><span>La stessa identità.</span></h1><div><p>Un nuovo sito per raccontare il vostro modo di costruire. Sei home da esplorare, confrontare e scegliere.</p><span>01 originale + 04 interpretazioni Stitch + 01 nuova direzione<br>Ogni proposta si adatta a desktop, tablet e smartphone.</span></div></section><section class="p-gallery-list p-container" aria-label="Le sei proposte">${proposals.map(p=>`<article class="p-gallery-card gallery-${p.theme}"><a class="p-gallery-preview" href="../${p.id}/index.html" aria-label="Esplora ${esc(p.name)}">${previewImage(p)}<span class="p-gallery-number">0${p.id}</span><span class="p-gallery-open">Esplora la home ${icon('diagonal')}</span></a><div class="p-gallery-description"><h2><a href="../${p.id}/index.html">${p.name}</a></h2><p>${p.description}</p><ul>${p.tags.map(t=>`<li>${t}</li>`).join('')}</ul><details><summary>Riferimento di partenza</summary><p>${esc(p.source)}</p></details></div></article>`).join('')}<article class="p-gallery-outro">${eyebrow('Come orientarsi')}<h2>Quale Sirio<br>vi somiglia?</h2><p>Esplorate le home e confrontate atmosfera, leggibilità e percorso verso il contatto. Fotografie e riferimenti aziendali sono condivisi: cambia il modo di raccontarli.</p><p>All’interno di ogni home, il selettore in basso permette di passare da una proposta all’altra.</p>${textLink('../1/index.html','Parti dall’originale')}</article></section></main><footer class="p-gallery-footer p-container"><span>Sirio Costruzioni · Proposte di home</span><a href="../index.html">Torna al sito completo ${icon('arrow')}</a></footer></body></html>`;
+  const cards = proposals.map(p => `<article class="p-gallery-card" data-proposal-theme="${p.theme}">
+    <a class="p-gallery-card-link" href="../${p.id}/index.html">
+      <div class="p-gallery-card-heading"><h2>${esc(p.name)}</h2><span class="p-gallery-open" aria-hidden="true">Apri ${icon('diagonal')}</span></div>
+      <div class="p-gallery-preview">${previewImage(p)}</div>
+    </a>
+    <div class="p-gallery-description">
+      <p>${esc(p.description)}</p>
+      <ul>${p.tags.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+      <details><summary>Riferimento di partenza</summary><p>${esc(p.source)}</p></details>
+    </div>
+  </article>`).join('\n');
+
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="theme-color" content="#f7f5ee"><title>Confronta le sei home | Sirio Costruzioni</title><meta name="description" content="Confronta sei proposte per la home di Sirio Costruzioni: l’originale, quattro direzioni Stitch e una nuova direzione ispirata alle imprese edili internazionali."><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/anteprime.css"><script src="../assets/proposte.js" defer></script></head>
+<body class="proposal p-gallery">
+<a class="p-skip" href="#contenuto">Vai al contenuto</a>
+<header class="p-gallery-header"><a class="p-brand" href="../index.html" aria-label="Sirio Costruzioni, torna alla home">${logo()}</a><a href="../index.html">Torna alla home ${icon('arrow')}</a></header>
+<main id="contenuto" tabindex="-1">
+  <section class="p-gallery-intro p-container">
+    <h1>Confronta le sei home</h1>
+    <p>Apri una proposta e usa il selettore in basso per passare alle altre.</p>
+  </section>
+  <section class="p-gallery-list p-container" aria-label="Le sei proposte">
+${cards}
+  </section>
+</main>
+<footer class="p-gallery-footer p-container"><span>${business.name} · P. IVA ${business.vat}</span><nav class="p-gallery-legal" aria-label="Informazioni sul sito"><a href="${link('privacy')}">Privacy</a><a href="${link('cookie')}">Cookie</a><a href="${link('dati-societari')}">Dati societari</a></nav><a href="../index.html">Torna alla home ${icon('arrow')}</a></footer>
+</body></html>`;
 }
 
 // Le copie sono relative: funzionano su hosting statico e aprendo Proposte.html da disco.
@@ -155,16 +186,44 @@ function relativeOriginal(html) {
   }).replaceAll('srcset="/assets/', 'srcset="../assets/').replaceAll(', /assets/', ', ../assets/');
 }
 
-export function buildProposals(output) {
+function homePreviewPicker() {
+  const links = proposals.map(({id, name, theme}) =>
+    `      <li data-proposal-theme="${theme}"><a href="${id}/index.html"><span>${esc(name)}</span>${icon('diagonal')}</a></li>`
+  ).join('\n');
+
+  return `<nav class="home-preview-picker" aria-labelledby="titolo-anteprime">
+  <div class="shell">
+    <div class="home-preview-picker-heading">
+      <p id="titolo-anteprime">Scegli una proposta</p>
+      <a class="text-link" href="proposte/index.html">Confronta le anteprime ${icon('arrow')}</a>
+    </div>
+    <ul class="home-preview-picker-list">
+${links}
+    </ul>
+  </div>
+</nav>`;
+}
+
+export function buildProposals(output, {showHomePicker = false} = {}) {
   const write = (file, text) => {const path=join(output,file);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,text,'utf8');};
-  let original = relativeOriginal(readFileSync(join(output,'index.html'),'utf8'));
+  const home = readFileSync(join(output,'index.html'),'utf8');
+  let original = relativeOriginal(home);
   original = original.replace(/<title>.*?<\/title>/, '<title>01 · L’originale editoriale | Sirio Costruzioni</title>')
     .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow">')
+    .replace(/^[ \t]*(?:<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application\/ld\+json">.*?<\/script>)\r?\n/gm, '')
     .replace('</head>', '<link rel="stylesheet" href="../assets/confronto.css"><script src="../assets/proposte.js" defer></script></head>')
     .replace('</body>', `${switcher(1)}</body>`);
-  write('1/index.html', original);
-  [conero, tradition, elegance, services].forEach((render,i)=>write(`${i+2}/index.html`,page(proposals[i+1],render())));
-  write('6/index.html', renderSix({icon,form,people,logo,switcher,proposal:proposals[5]}));
+  write('1/index.html', withPreviewJump(original));
+  [conero, tradition, elegance, services].forEach((render,i)=>write(`${i+2}/index.html`,withPreviewJump(page(proposals[i+1],render()))));
+  write('6/index.html', withPreviewJump(renderSix({icon,form,people,logo,switcher,proposal:proposals[5]})));
   write('proposte/index.html',gallery());
+
+  if (showHomePicker) {
+    const main = '<main id="contenuto"';
+    if (!home.includes(main)) throw new Error('Il selettore richiede il contenuto principale della home.');
+    write('index.html', home
+      .replace('</head>', '  <link rel="stylesheet" href="assets/anteprime.css">\n</head>')
+      .replace(main, `${homePreviewPicker()}\n${main}`));
+  }
   console.log('6 proposte home + pagina di confronto generate in dist.');
 }

@@ -1,23 +1,6 @@
 
 document.documentElement.classList.add("enhanced");
 
-const mapPanel = document.querySelector("[data-map]");
-if (mapPanel) {
-  const mapButton = mapPanel.querySelector("[data-map-toggle]");
-  const mapFrame = mapPanel.querySelector("[data-map-frame]");
-  const mapPlaceholder = mapPanel.querySelector("[data-map-placeholder]");
-  mapButton.hidden = false;
-  mapButton.addEventListener("click", () => {
-    const showMap = mapFrame.hidden;
-    if (showMap) mapFrame.src = mapFrame.dataset.src;
-    else mapFrame.removeAttribute("src");
-    mapFrame.hidden = !showMap;
-    mapPlaceholder.hidden = showMap;
-    mapButton.setAttribute("aria-expanded", String(showMap));
-    mapButton.textContent = showMap ? "Chiudi la mappa" : "Mostra mappa Google Maps";
-  });
-}
-
 const menuButton = document.querySelector("[data-menu-trigger]");
 const navigation = document.querySelector("[data-navigation]");
 if (menuButton && navigation) {
@@ -150,7 +133,6 @@ if (contactForm) {
   const copyDraft = draft.querySelector("[data-contact-copy]");
   const status = contactForm.querySelector("[data-form-status]");
   const email = document.querySelector("[data-direct-email]");
-  contactForm.hidden = false;
   const topic = new URLSearchParams(location.search).get("interesse");
   const topicField = contactForm.elements.intervento;
   if (topic && [...topicField.options].some(option => option.value === topic)) topicField.value = topic;
@@ -182,4 +164,5 @@ if (contactForm) {
     status.textContent = "La bozza è pronta. Aprila nell’app email oppure copia il testo.";
     openDraft.focus();
   });
+  contactForm.hidden = false;
 }

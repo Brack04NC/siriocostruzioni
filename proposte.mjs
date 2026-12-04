@@ -48,12 +48,29 @@ function header(id) {
 }
 
 function switcher(id) {
-  return `<aside class="proposal-switcher" aria-label="Confronta le proposte di home"><a class="proposal-all" id="selettore-proposte" href="../proposte/index.html" aria-label="Tutte le proposte">Proposte</a><nav aria-label="Seleziona proposta">${proposals.map(p => `<a href="../${p.id}/index.html" title="${esc(p.name)}" aria-label="Proposta 0${p.id}: ${esc(p.name)}"${id === p.id ? ' aria-current="page"' : ''}>0${p.id}</a>`).join('')}</nav></aside>`;
+  const index = id - 1;
+  const previous = proposals.at(index - 1);
+  const next = proposals[(index + 1) % proposals.length];
+  const name = esc(proposals[index].name);
+  return `<nav class="proposal-switcher" id="selettore-proposte" aria-label="Seleziona proposta" tabindex="-1">
+  <div class="proposal-switcher-list">
+    <a class="proposal-all" href="${link('proposte')}" aria-label="Tutte le proposte">Proposte</a>
+    ${proposals.map(p => `<a class="proposal-number" href="${link(p.id)}" title="${esc(p.name)}" aria-label="Proposta 0${p.id}: ${esc(p.name)}"${id === p.id ? ' aria-current="page"' : ''}>0${p.id}</a>`).join('')}
+  </div>
+  <div class="proposal-switcher-stepper">
+    <a class="proposal-step proposal-step-prev" href="${link(previous.id)}" aria-label="Proposta precedente, ${esc(previous.name)}">${icon('arrow')}</a>
+    <a class="proposal-current" href="${link('proposte')}" aria-label="Tutte le proposte. Proposta ${id} di ${proposals.length}, ${name}">
+      <strong>${name}</strong><span>${id} / ${proposals.length} · Tutte le proposte</span>
+    </a>
+    <a class="proposal-step" href="${link(next.id)}" aria-label="Proposta successiva, ${esc(next.name)}">${icon('arrow')}</a>
+  </div>
+</nav>`;
 }
 
-function withPreviewJump(html) {
+function withPreviewSwitcher(html, id) {
   return html.replace(/(<a class="((?:p-)?skip)" href="#contenuto">Vai al contenuto<\/a>)/, (_, skip, styles) =>
-    `${skip}<a class="${styles} proposal-jump" href="#selettore-proposte">Vai al selettore delle anteprime</a>`);
+    `${skip}<a class="${styles} proposal-jump" href="#selettore-proposte">Vai al selettore delle anteprime</a>`)
+    .replace('<main id="contenuto"', `${switcher(id)}\n<main id="contenuto"`);
 }
 
 function footer(dark = false) {
@@ -136,11 +153,18 @@ function services() {
 
 function page(proposal, body) {
   const fonts = proposal.id === 2 ? ['plus-jakarta-sans','space-grotesk'] : ['outfit','inter'];
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="theme-color" content="${proposal.id===2 ? '#07182e' : '#f6f3ee'}"><title>0${proposal.id} · ${esc(proposal.name)} | Sirio Costruzioni</title><meta name="description" content="${esc(proposal.description)}"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">${fonts.map(f=>`<link rel="preload" href="../assets/fonts/${f}-latin.woff2" as="font" type="font/woff2" crossorigin>`).join('')}<link rel="stylesheet" href="../assets/proposte.css"><link rel="stylesheet" href="../assets/confronto.css"><script src="../assets/proposte.js" defer></script><script src="../assets/focus.js" defer></script></head><body class="proposal theme-${proposal.theme}">${header(proposal.id)}<main id="contenuto" tabindex="-1">${body}</main>${footer(proposal.id===2)}${switcher(proposal.id)}</body></html>`;
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="theme-color" content="${proposal.id===2 ? '#07182e' : '#f6f3ee'}"><title>0${proposal.id} · ${esc(proposal.name)} | Sirio Costruzioni</title><meta name="description" content="${esc(proposal.description)}"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">${fonts.map(f=>`<link rel="preload" href="../assets/fonts/${f}-latin.woff2" as="font" type="font/woff2" crossorigin>`).join('')}<link rel="stylesheet" href="../assets/proposte.css"><link rel="stylesheet" href="../assets/confronto.css"><script src="../assets/proposte.js" defer></script><script src="../assets/focus.js" defer></script></head><body class="proposal theme-${proposal.theme}">${header(proposal.id)}<main id="contenuto" tabindex="-1">${body}</main>${footer(proposal.id===2)}</body></html>`;
+}
+
+function sliderControls(trackId) {
+  return `<div class="preview-slider-controls" role="group" aria-label="Scorri le proposte" data-preview-controls hidden>
+    <button class="preview-slider-prev" type="button" aria-controls="${trackId}" aria-label="Mostra la proposta precedente">${icon('arrow')}</button>
+    <button type="button" aria-controls="${trackId}" aria-label="Mostra la proposta successiva">${icon('arrow')}</button>
+  </div>`;
 }
 
 function gallery() {
-  const previewSizes = '(max-width: 650px) calc(100vw - 48px), (min-width: 85rem) 600px, calc(46vw - 24px)';
+  const previewSizes = '(max-width: 650px) 81vw, (min-width: 85rem) 600px, calc(46vw - 24px)';
   const previewImage = ({id}) => {
     const base = `../assets/proposte/anteprima-${id}`;
     const variants = [400, 640, 960].map(width => `${base}-${width}.webp ${width}w`);
@@ -159,16 +183,19 @@ function gallery() {
     </div>
   </article>`).join('\n');
 
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="theme-color" content="#f7f5ee"><title>Confronta le sei home | Sirio Costruzioni</title><meta name="description" content="Confronta sei proposte per la home di Sirio Costruzioni: l’originale, quattro direzioni Stitch e una nuova direzione ispirata alle imprese edili internazionali."><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/anteprime.css"><script src="../assets/proposte.js" defer></script></head>
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="theme-color" content="#f7f5ee"><title>Confronta le sei home | Sirio Costruzioni</title><meta name="description" content="Confronta sei proposte per la home di Sirio Costruzioni: l’originale, quattro direzioni Stitch e una nuova direzione ispirata alle imprese edili internazionali."><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/anteprime.css"><script src="../assets/proposte.js" defer></script><script src="../assets/anteprime.js" defer></script></head>
 <body class="proposal p-gallery">
 <a class="p-skip" href="#contenuto">Vai al contenuto</a>
 <header class="p-gallery-header"><a class="p-brand" href="../index.html" aria-label="Sirio Costruzioni, torna alla home">${logo()}</a><a href="../index.html">Torna alla home ${icon('arrow')}</a></header>
 <main id="contenuto" tabindex="-1">
   <section class="p-gallery-intro p-container">
     <h1>Confronta le sei home</h1>
-    <p>Apri una proposta e usa il selettore in basso per passare alle altre.</p>
+    <div class="p-gallery-intro-actions">
+      <p>Apri una proposta e usa il selettore per passare alle altre.</p>
+      ${sliderControls('schede-anteprime')}
+    </div>
   </section>
-  <section class="p-gallery-list p-container" aria-label="Le sei proposte">
+  <section class="p-gallery-list p-container preview-slider-track" id="schede-anteprime" aria-label="Le sei proposte">
 ${cards}
   </section>
 </main>
@@ -195,9 +222,10 @@ function homePreviewPicker() {
   <div class="shell">
     <div class="home-preview-picker-heading">
       <p id="titolo-anteprime">Scegli una proposta</p>
+      ${sliderControls('elenco-anteprime')}
       <a class="text-link" href="proposte/index.html">Confronta le anteprime ${icon('arrow')}</a>
     </div>
-    <ul class="home-preview-picker-list">
+    <ul class="home-preview-picker-list preview-slider-track" id="elenco-anteprime">
 ${links}
     </ul>
   </div>
@@ -211,18 +239,17 @@ export function buildProposals(output, {showHomePicker = false} = {}) {
   original = original.replace(/<title>.*?<\/title>/, '<title>01 · L’originale editoriale | Sirio Costruzioni</title>')
     .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow">')
     .replace(/^[ \t]*(?:<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application\/ld\+json">.*?<\/script>)\r?\n/gm, '')
-    .replace('</head>', '<link rel="stylesheet" href="../assets/confronto.css"><script src="../assets/proposte.js" defer></script></head>')
-    .replace('</body>', `${switcher(1)}</body>`);
-  write('1/index.html', withPreviewJump(original));
-  [conero, tradition, elegance, services].forEach((render,i)=>write(`${i+2}/index.html`,withPreviewJump(page(proposals[i+1],render()))));
-  write('6/index.html', withPreviewJump(renderSix({icon,form,people,logo,switcher,proposal:proposals[5]})));
+    .replace('</head>', '<link rel="stylesheet" href="../assets/confronto.css"><script src="../assets/proposte.js" defer></script></head>');
+  write('1/index.html', withPreviewSwitcher(original, 1));
+  [conero, tradition, elegance, services].forEach((render,i)=>write(`${i+2}/index.html`,withPreviewSwitcher(page(proposals[i+1],render()), i+2)));
+  write('6/index.html', withPreviewSwitcher(renderSix({icon,form,people,logo,proposal:proposals[5]}), 6));
   write('proposte/index.html',gallery());
 
   if (showHomePicker) {
     const main = '<main id="contenuto"';
     if (!home.includes(main)) throw new Error('Il selettore richiede il contenuto principale della home.');
     write('index.html', home
-      .replace('</head>', '  <link rel="stylesheet" href="assets/anteprime.css">\n</head>')
+      .replace('</head>', '  <link rel="stylesheet" href="assets/anteprime.css">\n  <script src="assets/anteprime.js" defer></script>\n</head>')
       .replace(main, `${homePreviewPicker()}\n${main}`));
   }
   console.log('6 proposte home + pagina di confronto generate in dist.');

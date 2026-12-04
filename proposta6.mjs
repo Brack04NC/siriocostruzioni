@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {business, images} from './content.mjs';
 
 // Sesta direzione: ricerca sui siti di imprese edili, composizione originale Sirio.
-export function renderSix({icon, form, people, logo, switcher, proposal}) {
+export function renderSix({icon, form, people, logo, proposal}) {
   const manifest = JSON.parse(readFileSync(new URL('./dist/assets/images/v6/manifest.json', import.meta.url), 'utf8'));
   const route = id => `../${id}/index.html`;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,5 +47,5 @@ export function renderSix({icon, form, people, logo, switcher, proposal}) {
 <section class="s6-contact" id="contatti"><div class="s6-wrap"><div class="s6-contact-heading">${label('Diamo spazio alla tua idea')}<h2>IL PROSSIMO PASSO?<br><a href="#richiesta">PARLIAMONE.${icon('diagonal')}</a></h2></div><div class="s6-contact-grid"><div><h3>Un filo diretto.<br>Con la famiglia Canuti.</h3><p>Raccontaci cosa hai in mente. Trovi le persone che seguono l’impresa e il tuo progetto.</p>${people()}<a class="s6-office" href="tel:${business.telephone}">${icon('phone')}<span>Ufficio di Sirolo<strong>${business.phoneLabel}</strong></span></a><a class="s6-office" href="mailto:${business.email}">${icon('mail')}<span>${business.email}</span></a></div>${form()}</div></div></section>
 </main>
 <footer class="s6-footer"><div class="s6-wrap"><div class="s6-footer-top"><div>${logo()}<p>Il mestiere di costruire.<br>La cura di un’impresa di famiglia.</p></div><div><h2>Vieni a trovarci.</h2><p>${business.address}</p><a href="${business.maps}" rel="noreferrer">Indicazioni stradali ${icon('diagonal')}</a></div><div><h2>Esplora Sirio.</h2><a href="${route('lavori')}">I nostri lavori</a><a href="${route('servizi')}">Le competenze</a><a href="${route('chi-siamo')}">La nostra storia</a><a href="${business.facebook}" rel="noreferrer">Facebook ${icon('diagonal')}</a></div></div><div class="s6-footer-wordmark" aria-hidden="true">SIRIO<span>✳</span></div><div class="s6-legal"><p>© ${new Date().getUTCFullYear()} ${business.name} · P. IVA ${business.vat}</p><div><a href="${route('privacy')}">Privacy</a><a href="${route('cookie')}">Cookie</a><a href="${route('dati-societari')}">Dati societari</a><a href="../proposte/index.html">Le sei proposte</a></div></div></div></footer>
-${switcher(6)}</body></html>`;
+</body></html>`;
 }
